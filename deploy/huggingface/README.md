@@ -19,7 +19,7 @@ dataset) with four ranking stages and compare them side by side:
 | BM25 (keywords) | 0.704 |
 | Dense (all-MiniLM-L6-v2 + FAISS) | 0.703 |
 | Hybrid (reciprocal rank fusion) | 0.753 |
-| **Hybrid + LightGBM LambdaRank** | **0.786** |
+| **BM25 + Dense + LightGBM LambdaRank** | **0.786** |
 
 Click **Try a random WANDS query** to see each result coloured by its human
 relevance label (Exact, Partial, Irrelevant).

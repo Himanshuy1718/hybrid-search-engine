@@ -163,7 +163,7 @@ def main() -> None:
 
     run = to_run(scored)
     save_run(run, "rerank")
-    print_summary("Hybrid + LambdaRank (CV)", evaluate_stage("rerank", run))
+    print_summary("BM25 + Dense + LambdaRank (CV)", evaluate_stage("rerank", run))
 
     share = (importances / importances.sum()).mul(100)
     table = pd.DataFrame({"gain_%_mean": share.mean(axis=1), "gain_%_fold_std": share.std(axis=1)})

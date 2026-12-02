@@ -15,7 +15,7 @@ from src.data import load_labels, load_queries
 from src.engine import SearchEngine
 
 MODE_LABELS = {
-    "rerank": "Hybrid + LambdaRank",
+    "rerank": "BM25 + Dense + LambdaRank",
     "hybrid": "Hybrid (RRF)",
     "dense": "Dense (embeddings)",
     "bm25": "BM25 (keywords)",

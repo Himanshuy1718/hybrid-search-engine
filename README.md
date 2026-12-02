@@ -6,12 +6,15 @@
 A two-stage product search system on the [WANDS](https://github.com/wayfair/WANDS)
 dataset (Wayfair: 42,994 products, 480 queries, 233k human relevance labels).
 Keyword search (BM25) and embedding search (MiniLM + FAISS) retrieve
-candidates, reciprocal rank fusion merges them, and a LightGBM LambdaRank
-model re-ranks them. Each stage is measured against plain keyword search with
+up to 100 candidates each, and a LightGBM LambdaRank model re-ranks the union
+of both lists. Reciprocal rank fusion (RRF) of the same two lists is a separate
+hybrid mode used for comparison; its output is not fed to the re-ranker. Each stage is measured against plain keyword search with
 the same metric code, queries and query-level cross-validation.
 
 ```
-query -> BM25 + embedding search (FAISS) -> merged candidates -> LightGBM LambdaRank -> top 10
+query -> BM25 + embedding search (FAISS) -> candidate union + 12 features -> LightGBM LambdaRank -> top 10
+
+hybrid mode (comparison): the same two lists -> RRF -> top 10
 ```
 
 | Stage | NDCG@10 | MRR@10 | Recall@100 |
@@ -19,7 +22,7 @@ query -> BM25 + embedding search (FAISS) -> merged candidates -> LightGBM Lambda
 | BM25 | 0.704 | 0.675 | 0.620 |
 | Dense (MiniLM + FAISS) | 0.703 | 0.621 | 0.580 |
 | Hybrid (RRF) | 0.753 | 0.686 | 0.623 |
-| **Hybrid + LambdaRank** | **0.786** | **0.712** | **0.662** |
+| **BM25 + Dense + LambdaRank** | **0.786** | **0.712** | **0.662** |
 
 - **+0.083 NDCG@10 over BM25** (+12% relative), better in all five folds.
 - **25 ms** per re-ranked search on a laptop CPU (p95 28 ms), served by a
@@ -102,7 +105,7 @@ five per-fold means.
 | BM25 | 0.704 (0.038) | 0.675 (0.058) | 0.620 (0.033) |
 | Dense | 0.703 (0.019) | 0.621 (0.034) | 0.580 (0.033) |
 | Hybrid (RRF) | 0.753 (0.018) | 0.686 (0.043) | 0.623 (0.045) |
-| Hybrid + LambdaRank | **0.786** (0.024) | **0.712** (0.068) | **0.662** (0.040) |
+| BM25 + Dense + LambdaRank | **0.786** (0.024) | **0.712** (0.068) | **0.662** (0.040) |
 
 - **Hybrid beats BM25** by +0.050 NDCG@10 (95% bootstrap CI +0.035 to
   +0.065; better on 188 queries, worse on 102; Wilcoxon p = 2e-10).
@@ -346,7 +349,7 @@ laptop CPU (10 cores / 16 threads), 16 GB RAM, Windows 11, Python 3.13, no GPU.
 | BM25 | 2.6 ms | 2.4 ms | 4.4 ms | 5.2 ms | 0.7 ms |
 | Dense | 17.9 ms | 17.7 ms | 19.4 ms | 21.1 ms | 14.3 ms |
 | Hybrid (RRF) | 19.2 ms | 18.9 ms | 22.4 ms | 24.7 ms | 15.7 ms |
-| Hybrid + LambdaRank | 24.5 ms | 23.9 ms | 27.5 ms | 30.6 ms | 21.3 ms |
+| BM25 + Dense + LambdaRank | 24.5 ms | 23.9 ms | 27.5 ms | 30.6 ms | 21.3 ms |
 
 Embedding the query with MiniLM on the CPU is most of the cost (about 13 ms);
 retrieval, features for ~160 candidates and the 174-tree model add about 8 ms.
@@ -390,7 +393,7 @@ sets `OMP_NUM_THREADS=2` (measured against 1, 2 and 4):
 | BM25 | 3.5 ms | 3.2 ms | 5.3 ms | 6.2 ms |
 | Dense | 17.9 ms | 17.7 ms | 19.7 ms | 20.9 ms |
 | Hybrid (RRF) | 19.1 ms | 18.9 ms | 22.3 ms | 24.2 ms |
-| Hybrid + LambdaRank | 25.5 ms | 24.7 ms | 30.9 ms | 34.7 ms |
+| BM25 + Dense + LambdaRank | 25.5 ms | 24.7 ms | 30.9 ms | 34.7 ms |
 
 ## Limitations
 
